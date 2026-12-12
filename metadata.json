@@ -1,0 +1,6 @@
+{
+  "name": "RASAGRAPH",
+  "description": "Editorial wedding, sports, automotive, and documentary photography portfolio by RASAGRAPH based in Temerloh, Pahang covering Pahang and Klang Valley.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
