@@ -73,12 +73,13 @@ export interface EnquirySubmission {
   id: string;
   createdAt: string;
   name: string;
-  email: string;
+  email?: string;
   phone: string;
   shootType: ShootTypeOption;
   customShootType?: string;
   date: string;
   time: string;
   location: string;
+  locationCoords?: { lat: number; lng: number };
   message: string;
 }

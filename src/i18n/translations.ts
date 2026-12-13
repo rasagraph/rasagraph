@@ -113,13 +113,22 @@ export const UI_COPY: Record<
       timePresets: { label: string; value: string }[];
       locationLabel: string;
       locationPlaceholder: string;
+      mapSearchPlaceholder: string;
+      mapUseCurrent: string;
+      mapLocating: string;
+      mapGeoError: string;
+      mapHint: string;
+      mapPinnedCoords: string;
+      mapOpenPreview: string;
       step3Title: string;
       nameLabel: string;
       namePlaceholder: string;
       emailLabel: string;
+      optionalLabel: string;
       phoneLabel: string;
       messageLabel: string;
       messagePlaceholder: string;
+      requiredLegend: string;
       termsPrefix: string;
       termsLink: string;
       submitBtn: string;
@@ -132,15 +141,17 @@ export const UI_COPY: Record<
       summaryLocation: string;
       summaryContact: string;
       summaryDetails: string;
+      whatsappPreviewLabel: string;
       sendWhatsapp: string;
       sendEmail: string;
+      copyMessage: string;
+      copiedMessage: string;
       submitAnother: string;
       sidebarTitle: string;
       phoneWhatsappLabel: string;
       emailLabelShort: string;
       baseCoverageLabel: string;
       coversPrefix: string;
-      recentTitle: string;
     };
     modal: {
       client: string;
@@ -321,7 +332,7 @@ export const UI_COPY: Record<
       customShootLabel: 'Specify your shoot type',
       customShootPlaceholder: 'e.g., Product launch, architecture, graduation, family...',
       step2Title: '02. Date, Time & Location',
-      dateLabel: 'Preferred Date *',
+      dateLabel: 'Preferred Date',
       timeLabel: 'Preferred Start Time',
       quickTimeLabel: 'Quick time:',
       timePresets: [
@@ -330,38 +341,49 @@ export const UI_COPY: Record<
         { label: 'Golden Hour · 17:30', value: '17:30' },
         { label: 'Night · 20:00', value: '20:00' },
       ],
-      locationLabel: 'Shoot Location / Venue *',
-      locationPlaceholder: 'e.g., Temerloh, Kuantan, Bangsar, Bukit Jalil...',
+      locationLabel: 'Shoot Location / Venue',
+      locationPlaceholder: 'Type venue name or search on Google Maps below...',
+      mapSearchPlaceholder: 'Search venue, stadium, hall, or address on Google Maps...',
+      mapUseCurrent: 'Use My Location',
+      mapLocating: 'Locating...',
+      mapGeoError: 'Unable to access your current location. Search or click the map to drop a pin.',
+      mapHint: 'Click anywhere on the map or drag the white pin to set the exact shoot spot.',
+      mapPinnedCoords: 'Pin',
+      mapOpenPreview: 'View in Maps',
       step3Title: '03. Your Contact & Specific Details',
-      nameLabel: 'Full Name *',
+      nameLabel: 'Full Name',
       namePlaceholder: 'Your name',
-      emailLabel: 'Email Address *',
-      phoneLabel: 'Phone / WhatsApp *',
+      emailLabel: 'Email Address',
+      optionalLabel: '(Optional)',
+      phoneLabel: 'Phone / WhatsApp',
       messageLabel: 'Specific Shoot Details & Brief',
       messagePlaceholder:
         'Share key details for your shoot—estimated duration, venue name, vehicle model, tournament schedule, or moodboard notes...',
+      requiredLegend: 'indicates required fields',
       termsPrefix: 'By submitting a booking request, you acknowledge our',
       termsLink: 'Terms & Conditions',
       submitBtn: 'Book Now',
-      validationMissing: 'Please complete your contact info, shoot date, and location.',
+      validationMissing: 'Please complete the required fields: shoot date, location, full name, and phone/WhatsApp.',
       validationOther: 'Please specify your shoot type under "Others".',
       confirmedTitle: 'Booking Request Prepared for RASAGRAPH',
       confirmedBody:
-        'Your booking brief has been saved. Send it directly via WhatsApp or Email below so we can confirm availability for your date.',
+        'Your booking brief is neatly formatted below. Send it directly via WhatsApp or Email so we can confirm availability for your date.',
       summaryType: 'Shoot Type',
       summaryDateTime: 'Date & Time',
       summaryLocation: 'Location',
       summaryContact: 'Client Contact',
       summaryDetails: 'Specific Details',
+      whatsappPreviewLabel: 'WhatsApp Message Preview',
       sendWhatsapp: 'Send via WhatsApp',
       sendEmail: 'Send via Email',
+      copyMessage: 'Copy Message',
+      copiedMessage: 'Copied',
       submitAnother: 'Submit Another Request',
       sidebarTitle: 'Direct Studio Contact',
       phoneWhatsappLabel: 'Phone & WhatsApp',
       emailLabelShort: 'Email',
       baseCoverageLabel: 'Base & Coverage Area',
       coversPrefix: 'Covers entire',
-      recentTitle: 'Recent Bookings (Saved Locally)',
     },
     modal: {
       client: 'Client / Event',
@@ -541,7 +563,7 @@ export const UI_COPY: Record<
       customShootLabel: 'Nyatakan jenis penggambaran anda',
       customShootPlaceholder: 'cth., Pelancaran produk, seni bina, konvokesyen, keluarga...',
       step2Title: '02. Tarikh, Masa & Lokasi',
-      dateLabel: 'Tarikh Pilihan *',
+      dateLabel: 'Tarikh Pilihan',
       timeLabel: 'Masa Mula Pilihan',
       quickTimeLabel: 'Pilihan pantas:',
       timePresets: [
@@ -550,38 +572,49 @@ export const UI_COPY: Record<
         { label: 'Petang · 17:30', value: '17:30' },
         { label: 'Malam · 20:00', value: '20:00' },
       ],
-      locationLabel: 'Lokasi / Tempat Penggambaran *',
-      locationPlaceholder: 'cth., Temerloh, Kuantan, Bangsar, Bukit Jalil...',
+      locationLabel: 'Lokasi / Tempat Penggambaran',
+      locationPlaceholder: 'Taip nama tempat atau cari di Google Maps di bawah...',
+      mapSearchPlaceholder: 'Cari dewan, stadium, lokasi, atau alamat di Google Maps...',
+      mapUseCurrent: 'Guna Lokasi Semasa',
+      mapLocating: 'Mengesan...',
+      mapGeoError: 'Tidak dapat mengakses lokasi semasa. Sila cari atau klik peta untuk letak pin.',
+      mapHint: 'Klik di mana-mana pada peta atau seret pin putih untuk menetapkan lokasi tepat.',
+      mapPinnedCoords: 'Pin',
+      mapOpenPreview: 'Buka di Maps',
       step3Title: '03. Maklumat Hubungan & Butiran Khusus',
-      nameLabel: 'Nama Penuh *',
+      nameLabel: 'Nama Penuh',
       namePlaceholder: 'Nama anda',
-      emailLabel: 'Alamat E-mel *',
-      phoneLabel: 'Telefon / WhatsApp *',
+      emailLabel: 'Alamat E-mel',
+      optionalLabel: '(Pilihan)',
+      phoneLabel: 'Telefon / WhatsApp',
       messageLabel: 'Butiran Khusus & Keperluan Sesi',
       messagePlaceholder:
         'Kongsi butiran penting—anggaran jam, nama dewan atau stadium, model kereta, atur cara acara, atau rujukan moodboard...',
+      requiredLegend: 'menandakan ruangan wajib diisi',
       termsPrefix: 'Dengan menghantar tempahan ini, anda bersetuju dengan',
       termsLink: 'Terma & Syarat',
       submitBtn: 'Tempah Slot',
-      validationMissing: 'Sila lengkapkan maklumat hubungan, tarikh, dan lokasi.',
+      validationMissing: 'Sila lengkapkan ruangan wajib: tarikh, lokasi, nama penuh, dan telefon/WhatsApp.',
       validationOther: 'Sila nyatakan jenis penggambaran di bawah "Lain-lain".',
       confirmedTitle: 'Tempahan Slot Sedia untuk RASAGRAPH',
       confirmedBody:
-        'Ringkasan tempahan anda telah disimpan. Hantar terus melalui WhatsApp atau E-mel di bawah supaya kami dapat mengesahkan kekosongan tarikh anda.',
+        'Ringkasan tempahan anda telah disusun kemas di bawah. Hantar terus melalui WhatsApp atau E-mel supaya kami dapat mengesahkan kekosongan tarikh anda.',
       summaryType: 'Jenis Penggambaran',
       summaryDateTime: 'Tarikh & Masa',
       summaryLocation: 'Lokasi',
       summaryContact: 'Maklumat Klien',
       summaryDetails: 'Butiran Khusus',
+      whatsappPreviewLabel: 'Pratonton Mesej WhatsApp',
       sendWhatsapp: 'Hantar melalui WhatsApp',
       sendEmail: 'Hantar melalui E-mel',
+      copyMessage: 'Salin Mesej',
+      copiedMessage: 'Disalin',
       submitAnother: 'Hantar Tempahan Lain',
       sidebarTitle: 'Hubungi Studio Secara Terus',
       phoneWhatsappLabel: 'Telefon & WhatsApp',
       emailLabelShort: 'E-mel',
       baseCoverageLabel: 'Pangkalan & Kawasan Liputan',
       coversPrefix: 'Meliputi seluruh',
-      recentTitle: 'Tempahan Terkini (Disimpan Tempatan)',
     },
     modal: {
       client: 'Klien / Acara',

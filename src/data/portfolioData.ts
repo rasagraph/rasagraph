@@ -1312,6 +1312,21 @@ export const TERMS_CLAUSES: TermClause[] = [
       ],
     },
   },
+  {
+    number: '09.',
+    title: {
+      en: 'Interactive Map & Location Tools',
+      ms: 'Peta Interaktif & Alat Lokasi',
+    },
+    paragraphs: {
+      en: [
+        'Our booking page integrates Google Maps features to help clients pin shoot venues. Use of the interactive map is subject to the Google Maps/Google Earth Additional Terms of Service and Google Privacy Policy.',
+      ],
+      ms: [
+        'Halaman tempahan kami menggunakan ciri Google Maps untuk membantu klien menanda lokasi penggambaran. Penggunaan peta interaktif tertakluk kepada Terma Perkhidmatan Tambahan Google Maps/Google Earth serta Dasar Privasi Google.',
+      ],
+    },
+  },
 ];
 
 export const ALL_PORTFOLIO_WORKS: PortfolioWork[] = [
