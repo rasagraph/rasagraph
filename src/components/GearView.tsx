@@ -110,8 +110,8 @@ export function GearView({ lang, onBookCategory }: GearViewProps) {
     const isSoftwareGl = detectSoftwareWebGL();
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050507);
-    scene.fog = new THREE.FogExp2(0x050507, 0.048);
+    scene.background = new THREE.Color(0xfafafa);
+    scene.fog = new THREE.FogExp2(0xfafafa, 0.024);
 
     const width = container.clientWidth || 960;
     const height = container.clientHeight || 600;
@@ -152,11 +152,11 @@ export function GearView({ lang, onBookCategory }: GearViewProps) {
     controls.target.copy(OVERVIEW_TARGET);
     controls.update();
 
-    // 3-Point Studio Lighting + Contact Floor
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x18181b, 0.85);
+    // 3-Point Studio Lighting + Contact Floor tuned for white cyclorama
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd4d4d8, 1.15);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.3);
+    const keyLight = new THREE.DirectionalLight(0xfff8ee, 2.2);
     keyLight.position.set(4.5, 6.8, 4.2);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -171,7 +171,7 @@ export function GearView({ lang, onBookCategory }: GearViewProps) {
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
+    const rimLight = new THREE.DirectionalLight(0xeef6ff, 1.25);
     rimLight.position.set(-4.5, 4.2, -4.5);
     scene.add(rimLight);
 
@@ -182,7 +182,7 @@ export function GearView({ lang, onBookCategory }: GearViewProps) {
 
     if (!isSoftwareGl) {
       RectAreaLightUniformsLib.init();
-      const softbox = new THREE.RectAreaLight(0xffffff, 2.6, 5.5, 2.2);
+      const softbox = new THREE.RectAreaLight(0xffffff, 2.2, 5.5, 2.2);
       softbox.position.set(0, 4.8, 2.4);
       softbox.lookAt(0, 0.4, 0);
       scene.add(softbox);
@@ -217,8 +217,10 @@ export function GearView({ lang, onBookCategory }: GearViewProps) {
     contactPlane.position.y = 0.015;
     scene.add(contactPlane);
 
-    // Composite 3D Camera Bag + Canon RS10 + Lenses
-    const bagRig = buildCameraBagScene(maxAnisotropy, isSoftwareGl);
+    // Composite 3D Camera Suitcase + Canon R10 + Sigma & Canon Lenses
+    const bagRig = buildCameraBagScene(maxAnisotropy, isSoftwareGl, () => {
+      requestRenderRef.current?.();
+    });
     scene.add(bagRig.root);
 
     if (!isSoftwareGl) {
@@ -503,20 +505,20 @@ export function GearView({ lang, onBookCategory }: GearViewProps) {
         </div>
       </div>
 
-      {/* 3D Interactive Studio Stage (Unobstructed Center + Collapsible Bottom Dock) */}
-      <div className="relative w-full h-[72vh] min-h-[540px] max-h-[800px] rounded-2xl overflow-hidden border border-neutral-800 bg-[#050507] shadow-[0_0_50px_rgba(255,255,255,0.05)]">
+      {/* 3D Interactive Studio Stage (White Cyclorama + Collapsible Bottom Dock) */}
+      <div className="relative w-full h-[72vh] min-h-[540px] max-h-[800px] rounded-2xl overflow-hidden border border-neutral-300 bg-[#fafafa] shadow-[0_0_50px_rgba(255,255,255,0.08)]">
         {/* Isolated WebGL Mount */}
         <div ref={mountRef} className="w-full h-full" />
 
         {/* Minimal Top-Left Viewport Hint */}
         <div className="pointer-events-none absolute top-4 left-4 right-4 sm:right-auto max-w-md">
-          <div className="inline-flex flex-col gap-1 px-4 py-2.5 rounded-xl bg-[#0A0A0A]/90 border border-neutral-800">
-            <span className="font-mono text-[11px] tracking-wider uppercase text-neutral-400">
+          <div className="inline-flex flex-col gap-1 px-4 py-2.5 rounded-xl bg-white/95 border border-neutral-300 shadow-sm">
+            <span className="font-mono text-[11px] tracking-wider uppercase text-neutral-600">
               {hoveredTarget && hoveredTarget !== 'bag'
                 ? STUDIO_GEAR_ITEMS.find((g) => g.id === hoveredTarget)?.name ?? t.bagLabel
                 : t.bagLabel}
             </span>
-            <p className="text-xs text-neutral-200">
+            <p className="text-xs text-neutral-900 font-medium">
               {isBagOpen ? t.openHint : t.closedHint}
             </p>
           </div>
@@ -624,7 +626,7 @@ export function GearView({ lang, onBookCategory }: GearViewProps) {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
                     <div className="space-y-0.5">
                       <h2 className="font-display text-sm font-semibold text-white">
-                        {t.bagLabel} — Canon RS10 · Canon RF-S & Tamron Kit
+                        {t.bagLabel} — Canon R10 · Sigma EX & Canon EF Kit
                       </h2>
                       <p className="text-xs text-neutral-400">{t.bagDesc}</p>
                     </div>

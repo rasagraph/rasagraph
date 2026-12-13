@@ -44,9 +44,9 @@ function createCorduraTexture(maxAnisotropy: number): THREE.CanvasTexture {
   for (let y = 0; y < 256; y += 4) {
     for (let x = 0; x < 256; x += 4) {
       const checker = ((x + y) / 4) % 2 === 0;
-      ctx.fillStyle = checker ? '#222227' : '#121216';
+      ctx.fillStyle = checker ? '#232329' : '#121216';
       ctx.fillRect(x, y, 3, 2);
-      ctx.fillStyle = checker ? '#151519' : '#26262c';
+      ctx.fillStyle = checker ? '#15151a' : '#27272e';
       ctx.fillRect(x, y + 2, 2, 2);
     }
   }
@@ -84,43 +84,14 @@ function createRibbedRubberTexture(maxAnisotropy: number): THREE.CanvasTexture {
   return tex;
 }
 
-function createBagEmblemTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 160;
-  const ctx = canvas.getContext('2d')!;
-
-  ctx.fillStyle = '#09090b';
-  ctx.fillRect(0, 0, 512, 160);
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.42)';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(8, 8, 496, 144);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 52px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('RASAGRAPH', 256, 70);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '600 20px monospace';
-  ctx.fillText('CANON RS10 · FIELD KIT', 256, 118);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAnisotropy;
-  return tex;
-}
-
 export function createContactShadowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
-  const grad = ctx.createRadialGradient(256, 256, 36, 256, 256, 245);
-  grad.addColorStop(0, 'rgba(0,0,0,0.78)');
-  grad.addColorStop(0.55, 'rgba(0,0,0,0.34)');
+  const grad = ctx.createRadialGradient(256, 256, 40, 256, 256, 248);
+  grad.addColorStop(0, 'rgba(0,0,0,0.46)');
+  grad.addColorStop(0.55, 'rgba(0,0,0,0.18)');
   grad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
@@ -135,10 +106,10 @@ export function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTextu
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#050507';
+  ctx.fillStyle = '#fafafa';
   ctx.fillRect(0, 0, 512, 512);
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.065)';
+  ctx.strokeStyle = 'rgba(0,0,0,0.065)';
   ctx.lineWidth = 2;
   for (let i = 0; i <= 512; i += 64) {
     ctx.beginPath();
@@ -175,6 +146,7 @@ function tagInteractive(obj: THREE.Object3D, tag: string, list: THREE.Object3D[]
 export function buildCameraBagScene(
   maxAnisotropy: number,
   isSoftwareGl: boolean,
+  onTextureReady?: () => void,
 ): CameraBagRig {
   const disposables: { dispose: () => void }[] = [];
   const track = <T extends { dispose: () => void }>(item: T): T => {
@@ -185,30 +157,39 @@ export function buildCameraBagScene(
   const clickableMeshes: THREE.Object3D[] = [];
   const root = new THREE.Group();
 
-  // Shared procedural textures
+  // Shared procedural textures + RASAGRAPH cover logo texture
   const corduraTex = track(createCorduraTexture(maxAnisotropy));
   const rubberTex = track(createRibbedRubberTexture(maxAnisotropy));
-  const emblemTex = track(createBagEmblemTexture(maxAnisotropy));
+  const logoLoader = new THREE.TextureLoader();
+  const logoTex = track(
+    logoLoader.load('/assets/aistudio/image_109f3747.png', (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+      tex.needsUpdate = true;
+      onTextureReady?.();
+    }),
+  );
+  logoTex.colorSpace = THREE.SRGBColorSpace;
 
   // Shared studio materials
   const corduraMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x202227,
+      color: 0x1e2025,
       map: corduraTex,
-      roughness: 0.88,
-      metalness: 0.06,
+      roughness: 0.86,
+      metalness: 0.08,
     }),
   );
   const trimMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x0e0f12,
-      roughness: 0.55,
+      color: 0x0b0b0e,
+      roughness: 0.5,
       metalness: 0.25,
     }),
   );
   const dividerMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x3f4148,
+      color: 0x454750,
       roughness: 0.94,
       metalness: 0.02,
     }),
@@ -256,20 +237,23 @@ export function buildCameraBagScene(
       opacity: isSoftwareGl ? 0.52 : 0.94,
     }),
   );
-  const crestMat = track(
-    new THREE.MeshStandardMaterial({
-      map: emblemTex,
-      roughness: 0.45,
-      metalness: 0.2,
+  const logoBadgeMat = track(
+    new THREE.MeshBasicMaterial({
+      map: logoTex,
+      transparent: true,
+      alphaTest: 0.05,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
     }),
   );
 
   // =========================================================================
-  // 1. CAMERA BAG BASE & DIVIDERS (4+ parts, grounded at y = 0)
+  // 1. CAMERA SUITCASE BASE & 4-BAY DIVIDERS (grounded at y = 0)
   // =========================================================================
   const bagBodyGroup = new THREE.Group();
 
-  // Rubberized bottom feet (sit at y = 0)
+  // Rubberized bottom feet (sit flush at y = 0)
   const footGeo = track(new THREE.CylinderGeometry(0.14, 0.16, 0.06, 16));
   const footOffsets: [number, number][] = [
     [-1.42, -0.78],
@@ -283,7 +267,7 @@ export function buildCameraBagScene(
     bagBodyGroup.add(foot);
   });
 
-  // Outer lower shell (hollowed perimeter walls so interior compartments read sharply)
+  // Outer lower suitcase tray
   const basePlateGeo = track(
     new THREE.ExtrudeGeometry(createRoundedRectShape(3.38, 2.02, 0.22), {
       depth: 0.16,
@@ -317,20 +301,19 @@ export function buildCameraBagScene(
   floorPad.position.set(0, 0.24, 0);
   bagBodyGroup.add(floorPad);
 
-  // Interior Velcro Padded Dividers
+  // Interior Padded Dividers cleanly forming 4 bays:
+  // Left (Canon R10) | Center (Sigma 70-200) | Right-Rear (Sigma 17-50) | Right-Front (Canon EF 50)
   const longDivGeo = track(new THREE.BoxGeometry(0.08, 0.52, 1.72));
   const shortDivGeo = track(new THREE.BoxGeometry(0.92, 0.48, 0.07));
   const divLeft = new THREE.Mesh(longDivGeo, dividerMat);
   divLeft.position.set(-0.52, 0.5, 0);
   const divRight = new THREE.Mesh(longDivGeo, dividerMat);
   divRight.position.set(0.56, 0.5, 0);
-  const divLeftCross = new THREE.Mesh(shortDivGeo, dividerMat);
-  divLeftCross.position.set(-1.04, 0.48, -0.18);
   const divRightCross = new THREE.Mesh(shortDivGeo, dividerMat);
   divRightCross.position.set(1.06, 0.48, 0.1);
-  bagBodyGroup.add(divLeft, divRight, divLeftCross, divRightCross);
+  bagBodyGroup.add(divLeft, divRight, divRightCross);
 
-  // Side D-ring strap anchors
+  // Side suitcase latch / D-ring hardware
   const ringGeo = track(new THREE.TorusGeometry(0.11, 0.025, 10, 24));
   [-1.71, 1.71].forEach((sx) => {
     const dRing = new THREE.Mesh(ringGeo, brushedMetalMat);
@@ -339,11 +322,19 @@ export function buildCameraBagScene(
     bagBodyGroup.add(dRing);
   });
 
+  // Front suitcase dual latches
+  const latchGeo = track(new THREE.BoxGeometry(0.28, 0.18, 0.06));
+  [-0.85, 0.85].forEach((lx) => {
+    const latch = new THREE.Mesh(latchGeo, brushedMetalMat);
+    latch.position.set(lx, 0.84, 1.03);
+    bagBodyGroup.add(latch);
+  });
+
   tagInteractive(bagBodyGroup, 'bag', clickableMeshes);
   root.add(bagBodyGroup);
 
   // =========================================================================
-  // 2. HINGED TOP LID (pivots cleanly open around back hinge z = -0.98)
+  // 2. HINGED TOP SUITCASE COVER WITH RASAGRAPH LOGO IMAGE
   // =========================================================================
   const lidPivot = new THREE.Group();
   lidPivot.position.set(0, 0.88, -0.96);
@@ -362,7 +353,7 @@ export function buildCameraBagScene(
   lidMesh.position.set(0, 0.25, 0.96);
   lidPivot.add(lidMesh);
 
-  // Top zipper trim band + metallic pulls
+  // Perimeter sealing trim band + dual zipper pulls
   const zipperBandGeo = track(new THREE.BoxGeometry(3.44, 0.06, 2.08));
   const zipperBand = new THREE.Mesh(zipperBandGeo, trimMat);
   zipperBand.position.set(0, 0.01, 0.96);
@@ -375,30 +366,35 @@ export function buildCameraBagScene(
     lidPivot.add(pull);
   });
 
-  // Top handle (curved TubeGeometry arch)
+  // Front hard-shell suitcase carry handle (mounted at the front edge of the cover)
   const handleCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.48, 0.31, 0.96),
-    new THREE.Vector3(-0.34, 0.5, 0.96),
-    new THREE.Vector3(0, 0.54, 0.96),
-    new THREE.Vector3(0.34, 0.5, 0.96),
-    new THREE.Vector3(0.48, 0.31, 0.96),
+    new THREE.Vector3(-0.48, 0.16, 1.98),
+    new THREE.Vector3(-0.34, 0.16, 2.2),
+    new THREE.Vector3(0, 0.16, 2.24),
+    new THREE.Vector3(0.34, 0.16, 2.2),
+    new THREE.Vector3(0.48, 0.16, 1.98),
   ]);
-  const handleGeo = track(new THREE.TubeGeometry(handleCurve, 20, 0.06, 12, false));
+  const handleGeo = track(new THREE.TubeGeometry(handleCurve, 20, 0.055, 12, false));
   const handleMesh = new THREE.Mesh(handleGeo, trimMat);
   lidPivot.add(handleMesh);
 
-  // Crest emblem plate on top lid
-  const crestGeo = track(new THREE.PlaneGeometry(1.45, 0.45));
-  const crestMesh = new THREE.Mesh(crestGeo, crestMat);
-  crestMesh.rotation.x = -Math.PI / 2;
-  crestMesh.position.set(0, 0.305, 1.38);
-  lidPivot.add(crestMesh);
+  // Dark anodized emblem plaque centered on top of the suitcase cover + RASAGRAPH logo PNG
+  const plaqueGeo = track(new THREE.BoxGeometry(1.36, 0.02, 1.32));
+  const plaqueMesh = new THREE.Mesh(plaqueGeo, trimMat);
+  plaqueMesh.position.set(0, 0.302, 0.98);
+  lidPivot.add(plaqueMesh);
+
+  const logoGeo = track(new THREE.PlaneGeometry(1.12, 1.085));
+  const logoMesh = new THREE.Mesh(logoGeo, logoBadgeMat);
+  logoMesh.rotation.x = -Math.PI / 2;
+  logoMesh.position.set(0, 0.315, 0.98);
+  lidPivot.add(logoMesh);
 
   tagInteractive(lidPivot, 'bag', clickableMeshes);
   root.add(lidPivot);
 
   // =========================================================================
-  // 3. COMPOSITE GEAR MODELS INSIDE COMPARTMENTS
+  // 3. COMPOSITE GEAR MODELS INSIDE THE 4 COMPARTMENTS
   // =========================================================================
   const gearRigs = {} as Record<GearItemId, GearModelRig>;
 
@@ -419,19 +415,18 @@ export function buildCameraBagScene(
     return ring;
   }
 
-  // --- A. Canon RS10 Camera Body ---
+  // --- A. Canon R10 Camera Body ---
   {
-    const id: GearItemId = 'canon-rs10';
-    const restPos = new THREE.Vector3(-1.05, 0.43, 0.32);
+    const id: GearItemId = 'canon-r10';
+    const restPos = new THREE.Vector3(-1.04, 0.44, 0.0);
     const bodyGroup = new THREE.Group();
     bodyGroup.position.copy(restPos);
 
     const chassisMat = track(gunmetalMat.clone());
-    // Ergonomic sculpted body + grip silhouette
-    const bodyShape = createRoundedRectShape(0.82, 0.32, 0.06);
+    const bodyShape = createRoundedRectShape(0.84, 0.34, 0.06);
     const bodyGeo = track(
       new THREE.ExtrudeGeometry(bodyShape, {
-        depth: 0.44,
+        depth: 0.46,
         bevelEnabled: true,
         bevelThickness: 0.025,
         bevelSize: 0.025,
@@ -440,49 +435,49 @@ export function buildCameraBagScene(
     );
     bodyGeo.rotateX(Math.PI / 2);
     const bodyMesh = new THREE.Mesh(bodyGeo, chassisMat);
-    bodyMesh.position.y = 0.22;
+    bodyMesh.position.y = 0.23;
     bodyGroup.add(bodyMesh);
 
-    // Sculpted hand grip protrusion
-    const gripGeo = track(new THREE.CylinderGeometry(0.14, 0.15, 0.44, 18));
+    // Sculpted ergonomic hand grip
+    const gripGeo = track(new THREE.CylinderGeometry(0.145, 0.155, 0.46, 18));
     const gripMesh = new THREE.Mesh(gripGeo, gripRubberMat);
     gripMesh.position.set(0.32, 0.0, 0.14);
     bodyGroup.add(gripMesh);
 
-    // EVF Viewfinder hump + silver hot shoe
-    const evfGeo = track(new THREE.BoxGeometry(0.3, 0.14, 0.3));
+    // EVF Viewfinder hump + hot shoe rails
+    const evfGeo = track(new THREE.BoxGeometry(0.32, 0.15, 0.32));
     const evfMesh = new THREE.Mesh(evfGeo, chassisMat);
-    evfMesh.position.set(-0.04, 0.29, -0.02);
+    evfMesh.position.set(-0.04, 0.3, -0.02);
     bodyGroup.add(evfMesh);
 
     const hotShoeGeo = track(new THREE.BoxGeometry(0.16, 0.02, 0.16));
     const hotShoe = new THREE.Mesh(hotShoeGeo, brushedMetalMat);
-    hotShoe.position.set(-0.04, 0.37, -0.02);
+    hotShoe.position.set(-0.04, 0.38, -0.02);
     bodyGroup.add(hotShoe);
 
     // Mode dial & shutter button
-    const dialGeo = track(new THREE.CylinderGeometry(0.085, 0.085, 0.05, 20));
+    const dialGeo = track(new THREE.CylinderGeometry(0.088, 0.088, 0.05, 20));
     const modeDial = new THREE.Mesh(dialGeo, gunmetalMat);
-    modeDial.position.set(0.22, 0.26, -0.02);
+    modeDial.position.set(0.22, 0.27, -0.02);
     const shutterBtn = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(0.045, 0.045, 0.035, 16)),
+      track(new THREE.CylinderGeometry(0.046, 0.046, 0.035, 16)),
       brushedMetalMat,
     );
-    shutterBtn.position.set(0.32, 0.24, 0.15);
+    shutterBtn.position.set(0.32, 0.25, 0.15);
     shutterBtn.rotation.x = 0.25;
     bodyGroup.add(modeDial, shutterBtn);
 
-    // Silver RF Lens Mount Flange + Red dot + Sensor glass
+    // Silver RF Mount Flange + Red dot + Sensor glass
     const mountRing = new THREE.Mesh(
-      track(new THREE.TorusGeometry(0.21, 0.025, 12, 32)),
+      track(new THREE.TorusGeometry(0.215, 0.025, 12, 32)),
       brushedMetalMat,
     );
-    mountRing.position.set(-0.04, 0.01, 0.18);
+    mountRing.position.set(-0.04, 0.01, 0.19);
     const sensorPlane = new THREE.Mesh(
-      track(new THREE.CircleGeometry(0.18, 24)),
+      track(new THREE.CircleGeometry(0.185, 24)),
       opticGlassMat,
     );
-    sensorPlane.position.set(-0.04, 0.01, 0.175);
+    sensorPlane.position.set(-0.04, 0.01, 0.185);
     const redDotMat = track(
       new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }),
     );
@@ -490,10 +485,10 @@ export function buildCameraBagScene(
       track(new THREE.SphereGeometry(0.018, 10, 10)),
       redDotMat,
     );
-    redDot.position.set(-0.04, 0.22, 0.19);
+    redDot.position.set(-0.04, 0.23, 0.2);
     bodyGroup.add(mountRing, sensorPlane, redDot);
 
-    // Rear LCD screen
+    // Rear vari-angle LCD bezel
     const lcdMat = track(
       new THREE.MeshStandardMaterial({
         color: 0x090b10,
@@ -502,25 +497,25 @@ export function buildCameraBagScene(
       }),
     );
     const lcd = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.54, 0.32, 0.02)),
+      track(new THREE.BoxGeometry(0.56, 0.34, 0.02)),
       lcdMat,
     );
-    lcd.position.set(-0.06, -0.01, -0.185);
+    lcd.position.set(-0.06, -0.01, -0.195);
     bodyGroup.add(lcd);
 
-    bodyGroup.rotation.y = 0.28;
+    bodyGroup.rotation.y = 0.22;
     tagInteractive(bodyGroup, id, clickableMeshes);
     root.add(bodyGroup);
 
     gearRigs[id] = {
       group: bodyGroup,
-      highlightRing: createHighlightRing(restPos.x, restPos.z, 0.48),
+      highlightRing: createHighlightRing(restPos.x, restPos.z, 0.52),
       restPosition: restPos,
       materialsToHighlight: [chassisMat],
     };
   }
 
-  // Helper to assemble realistic multi-part optical lenses
+  // Helper to assemble composite multi-part optical lenses
   function createLensAssembly(opts: {
     id: GearItemId;
     pos: [number, number, number];
@@ -539,19 +534,18 @@ export function buildCameraBagScene(
     const barrelMat = track(
       new THREE.MeshStandardMaterial({
         color: opts.barrelColor,
-        roughness: 0.42,
-        metalness: 0.55,
+        roughness: 0.46,
+        metalness: 0.48,
       }),
     );
     const accentMat = track(
       new THREE.MeshStandardMaterial({
         color: opts.accentColor,
         roughness: 0.24,
-        metalness: 0.82,
+        metalness: 0.84,
       }),
     );
 
-    // Stepped Lathe barrel profile (horizontal after rotateX)
     const r = opts.radius;
     const L = opts.length;
     const profile = [
@@ -568,7 +562,7 @@ export function buildCameraBagScene(
     const barrelMesh = new THREE.Mesh(barrelGeo, barrelMat);
     lensGroup.add(barrelMesh);
 
-    // Ribbed zoom rubber grip sleeve
+    // Ribbed rubber zoom & focus sleeve
     const zoomRingGeo = track(
       new THREE.CylinderGeometry(r * 1.02, r * 1.02, L * 0.34, 32, 1, true),
     );
@@ -577,13 +571,13 @@ export function buildCameraBagScene(
     zoomRing.position.z = L * 0.08;
     lensGroup.add(zoomRing);
 
-    // Signature brand collar ring (Tamron luminous silver/gold or Canon control ring)
+    // Signature lens brand ring (Sigma EX gold or Canon metallic trim)
     const accentRingGeo = track(
-      new THREE.CylinderGeometry(r * 0.93, r * 0.93, L * 0.06, 32),
+      new THREE.CylinderGeometry(r * 0.94, r * 0.94, L * 0.055, 32),
     );
     accentRingGeo.rotateX(Math.PI / 2);
     const accentRing = new THREE.Mesh(accentRingGeo, accentMat);
-    accentRing.position.z = -L * 0.34;
+    accentRing.position.z = L * 0.38;
     lensGroup.add(accentRing);
 
     // Rear bayonet silver mount plate
@@ -605,7 +599,6 @@ export function buildCameraBagScene(
     frontGlass.position.z = L * 0.45;
     lensGroup.add(frontGlass);
 
-    // Optional Tripod Collar & Foot (for Tamron 70-200mm f/2.8 G2)
     if (opts.hasTripodCollar) {
       const collarGeo = track(
         new THREE.CylinderGeometry(r * 0.98, r * 0.98, 0.14, 28),
@@ -626,7 +619,6 @@ export function buildCameraBagScene(
       lensGroup.add(collar, footPost, footPlate);
     }
 
-    // Optional front hood rim
     if (opts.hasPetalHood) {
       const hoodGeo = track(
         new THREE.CylinderGeometry(r * 1.07, r * 1.03, 0.2, 32, 1, true),
@@ -643,56 +635,45 @@ export function buildCameraBagScene(
 
     gearRigs[opts.id] = {
       group: lensGroup,
-      highlightRing: createHighlightRing(restPos.x, restPos.z, Math.max(r * 1.8, 0.36)),
+      highlightRing: createHighlightRing(restPos.x, restPos.z, Math.max(r * 1.8, 0.38)),
       restPosition: restPos,
       materialsToHighlight: [barrelMat, accentMat],
     };
   }
 
-  // --- B. Canon RF-S 18-45mm Original Kit Lens ---
+  // --- B. SIGMA 70-200mm f2.6 APO EX HSM (Center Telephoto) ---
   createLensAssembly({
-    id: 'canon-kit-18-45',
-    pos: [-1.05, 0.45, -0.56],
-    rot: [Math.PI / 2, 0, 0],
-    barrelColor: 0x1b1c20,
-    accentColor: 0xe4e4e7,
-    length: 0.44,
-    radius: 0.23,
-  });
-
-  // --- C. Tamron SP 70-200mm f/2.8 Di VC USD G2 (Center Hero Telephoto) ---
-  createLensAssembly({
-    id: 'tamron-70-200',
+    id: 'sigma-70-200',
     pos: [0.02, 0.52, -0.02],
     rot: [0.04, 0, 0],
-    barrelColor: 0x17181c,
-    accentColor: 0xd6c396, // Luminous champagne-gold Tamron ring
+    barrelColor: 0x16171b,
+    accentColor: 0xd4af37, // Signature Sigma EX gold ring
     length: 1.24,
     radius: 0.29,
     hasTripodCollar: true,
     hasPetalHood: true,
   });
 
-  // --- D. Tamron 28-75mm f/2.8 Di III G2 ---
+  // --- C. SIGMA 17-50mm f2.8 EX DC OS HSM (Right-Rear Standard Zoom) ---
   createLensAssembly({
-    id: 'tamron-28-75',
-    pos: [1.05, 0.5, -0.38],
+    id: 'sigma-17-50',
+    pos: [1.06, 0.48, -0.38],
     rot: [Math.PI / 2 - 0.18, 0, 0],
-    barrelColor: 0x1b1c22,
-    accentColor: 0xd6c396,
-    length: 0.74,
+    barrelColor: 0x18191e,
+    accentColor: 0xd4af37, // Signature Sigma EX gold ring
+    length: 0.72,
     radius: 0.25,
     hasPetalHood: true,
   });
 
-  // --- E. Canon RF 50mm f/1.8 STM ---
+  // --- D. CANON EF 50mm f1.8 (Right-Front Prime) ---
   createLensAssembly({
-    id: 'canon-50-18',
-    pos: [1.05, 0.43, 0.5],
+    id: 'canon-ef-50',
+    pos: [1.06, 0.43, 0.5],
     rot: [Math.PI / 2, 0, 0],
-    barrelColor: 0x18191d,
-    accentColor: 0xc0c4cc,
-    length: 0.36,
+    barrelColor: 0x191a1f,
+    accentColor: 0xd4d4d8, // Clean Canon metallic trim band
+    length: 0.38,
     radius: 0.22,
   });
 

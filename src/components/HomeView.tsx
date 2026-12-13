@@ -121,7 +121,7 @@ export function HomeView({
                   </p>
                 </div>
                 <span className="font-mono text-xs tabular-nums text-neutral-200 hidden sm:inline">
-                  Canon RS10 · 70-200mm f/2.8
+                  Canon R10 · Sigma 70-200mm f/2.6
                 </span>
               </div>
             </div>
