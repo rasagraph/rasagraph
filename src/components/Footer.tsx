@@ -3,6 +3,7 @@ import { STUDIO_INFO } from '../data/portfolioData';
 import { UI_COPY } from '../i18n/translations';
 import { Language, PageRoute } from '../types/portfolio';
 import { LanguageSwitch } from './LanguageSwitch';
+import { InstagramIcon, TikTokIcon } from './SocialLinks';
 
 interface FooterProps {
   onNavigate: (page: PageRoute) => void;
@@ -111,6 +112,28 @@ export function Footer({ onNavigate, lang, onChangeLang }: FooterProps) {
                     {t.footer.covers} {STUDIO_INFO.coverageArea[lang]}
                   </span>
                 </span>
+              </li>
+              <li className="pt-1">
+                <a
+                  href={STUDIO_INFO.socials.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-neutral-200 hover:text-white transition-colors"
+                >
+                  <InstagramIcon className="w-4 h-4 text-white shrink-0" />
+                  <span>Instagram · {STUDIO_INFO.socials.handle}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={STUDIO_INFO.socials.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-neutral-200 hover:text-white transition-colors"
+                >
+                  <TikTokIcon className="w-4 h-4 text-white shrink-0" />
+                  <span>TikTok · {STUDIO_INFO.socials.handle}</span>
+                </a>
               </li>
             </ul>
           </div>

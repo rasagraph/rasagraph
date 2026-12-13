@@ -27,6 +27,11 @@ export const STUDIO_INFO = {
     en: 'Pahang & Klang Valley',
     ms: 'Pahang & Lembah Klang',
   },
+  socials: {
+    instagram: 'https://www.instagram.com/rasagraph_/',
+    tiktok: 'https://www.tiktok.com/@rasagraph_',
+    handle: '@rasagraph_',
+  },
 };
 
 export const HERO_IMAGE = '/assets/aistudio/image_3448c63d.png';

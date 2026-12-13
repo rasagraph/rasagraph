@@ -2,6 +2,7 @@ import { ArrowUpRight, Building2, Compass, MapPin } from 'lucide-react';
 import { HERO_IMAGE, STUDIO_INFO } from '../data/portfolioData';
 import { UI_COPY } from '../i18n/translations';
 import { Language, PageRoute } from '../types/portfolio';
+import { SocialLinks } from './SocialLinks';
 
 interface AboutViewProps {
   lang: Language;
@@ -76,6 +77,13 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
                 {STUDIO_INFO.ssmNumber}
               </p>
             </div>
+          </div>
+
+          <div className="pt-4 border-t border-neutral-800 space-y-2.5">
+            <p className="text-xs font-medium text-neutral-400">
+              {t.followSocials}
+            </p>
+            <SocialLinks variant="labeled" />
           </div>
         </div>
       </div>

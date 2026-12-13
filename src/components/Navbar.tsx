@@ -4,6 +4,7 @@ import { STUDIO_INFO } from '../data/portfolioData';
 import { UI_COPY } from '../i18n/translations';
 import { Language, PageRoute } from '../types/portfolio';
 import { LanguageSwitch } from './LanguageSwitch';
+import { SocialLinks } from './SocialLinks';
 
 interface NavbarProps {
   activePage: PageRoute;
@@ -47,10 +48,10 @@ export function Navbar({ activePage, onNavigate, lang, onChangeLang }: NavbarPro
           />
         </button>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
+        {/* Zone 2: 6 concise single-line text nav links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium"
+          className="hidden md:flex items-center gap-4 lg:gap-7 text-sm font-medium"
         >
           {navItems.map((item) => {
             const isActive = activePage === item.id;
@@ -75,8 +76,10 @@ export function Navbar({ activePage, onNavigate, lang, onChangeLang }: NavbarPro
           })}
         </nav>
 
-        {/* Zone 3: Language Switch + Book Now primary action on desktop + mobile menu toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Socials + Language Switch + Book Now primary action on desktop + mobile menu toggle */}
+        <div className="flex items-center gap-2.5 lg:gap-3 shrink-0">
+          <SocialLinks variant="icon" className="hidden md:inline-flex" />
+
           <div className="hidden md:block">
             <LanguageSwitch lang={lang} onChange={onChangeLang} />
           </div>
@@ -128,15 +131,19 @@ export function Navbar({ activePage, onNavigate, lang, onChangeLang }: NavbarPro
             })}
           </nav>
 
-          <div className="pt-3 border-t border-neutral-800 flex items-center justify-between gap-3">
-            <LanguageSwitch lang={lang} onChange={onChangeLang} />
-            <button
-              type="button"
-              onClick={() => handleSelect('enquire')}
-              className="flex-1 px-4 py-3 text-sm font-semibold text-center rounded-lg bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer"
-            >
-              {t.enquireNow}
-            </button>
+          <div className="pt-3 border-t border-neutral-800 space-y-3">
+            <SocialLinks variant="labeled" />
+
+            <div className="flex items-center justify-between gap-3">
+              <LanguageSwitch lang={lang} onChange={onChangeLang} />
+              <button
+                type="button"
+                onClick={() => handleSelect('enquire')}
+                className="flex-1 px-4 py-3 text-sm font-semibold text-center rounded-lg bg-white text-black hover:bg-neutral-200 transition-colors cursor-pointer"
+              >
+                {t.enquireNow}
+              </button>
+            </div>
           </div>
         </div>
       )}

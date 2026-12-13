@@ -77,6 +77,7 @@ export const UI_COPY: Record<
       homeBase: string;
       coverageCorridor: string;
       registeredEntity: string;
+      followSocials: string;
       steps: { index: string; title: string; body: string }[];
       ctaPrompt: string;
       ctaButton: string;
@@ -270,6 +271,7 @@ export const UI_COPY: Record<
       homeBase: 'Home Base',
       coverageCorridor: 'Coverage Corridor',
       registeredEntity: 'SSM Registration',
+      followSocials: 'Follow Us',
       steps: [
         {
           index: '01.',
@@ -501,6 +503,7 @@ export const UI_COPY: Record<
       homeBase: 'Pangkalan Utama',
       coverageCorridor: 'Kawasan Liputan',
       registeredEntity: 'Pendaftaran SSM',
+      followSocials: 'Ikuti Kami',
       steps: [
         {
           index: '01.',
