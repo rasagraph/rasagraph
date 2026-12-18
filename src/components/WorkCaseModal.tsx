@@ -152,10 +152,10 @@ export function WorkCaseModal({
                 type="button"
                 onClick={() => {
                   const categoryMap: Record<PortfolioWork['category'], ShootTypeOption> = {
-                    Wedding: 'Wedding',
-                    Sports: 'Sports',
-                    Automotive: 'Automotive',
-                    Editorial: 'Portrait & Editorial',
+                    Football: 'Sports',
+                    'Court & Field': 'Sports',
+                    'Cycling & Run': 'Sports',
+                    Editorial: 'Events & Corporate',
                   };
                   onClose();
                   onBookCategory(categoryMap[work.category]);

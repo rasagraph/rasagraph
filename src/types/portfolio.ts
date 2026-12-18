@@ -4,9 +4,9 @@ export type PageRoute = 'home' | 'gallery' | 'gear' | 'about' | 'faq' | 'terms' 
 
 export type GalleryCategoryFilter =
   | 'All'
-  | 'Wedding'
-  | 'Sports'
-  | 'Automotive'
+  | 'Football'
+  | 'Court & Field'
+  | 'Cycling & Run'
   | 'Editorial';
 
 export type ShootTypeOption =
